@@ -4,7 +4,7 @@ All notable changes to this project are recorded here. Versions follow
 [Semantic Versioning](https://semver.org/); before 1.0 a minor bump may break
 the tool surface or `gateways.json`.
 
-## [0.1.0] — unreleased
+## [0.1.0] — 2026-12-05
 
 First public cut. Dual-licensed: AGPL-3.0, or a commercial license from the
 copyright holder.

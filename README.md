@@ -124,9 +124,23 @@ Paths in the JSON use forward slashes, which the config accepts on every OS.
 
 ## Quick start (about 5 minutes)
 
-You need **Claude Code** (`claude --version` shows 2.x), **[uv](https://docs.astral.sh/uv/)**,
-and an API key for one gateway (for example an OpenCode Go subscription or an
-OpenRouter key).
+You need three things:
+
+- **Claude Code**, the command-line tool (`claude --version` shows 2.x). You do
+  not need to log it in to anything; this server gives it the gateway instead.
+- **[uv](https://docs.astral.sh/uv/)**, which installs Python tools in one
+  command and brings its own Python.
+- **An API key for one gateway.** If you have none yet, pick one:
+
+  | Gateway | Good for | How to get a key |
+  |---|---|---|
+  | OpenCode Go | flat monthly price, DeepSeek / Kimi / GLM / Qwen | [opencode.ai Go docs](https://opencode.ai/docs/console/go/) |
+  | OpenCode Zen | pay per use, a few free models | [opencode.ai Zen docs](https://opencode.ai/docs/console/models/) |
+  | OpenRouter | the widest choice of models, pay per use | [openrouter.ai/keys](https://openrouter.ai/keys) |
+  | Fireworks AI | fast open models, pay per use | [Fireworks docs](https://docs.fireworks.ai/nexus/harnesses) |
+
+  Keep the key somewhere safe (a password manager). You will paste it once,
+  into a hidden prompt, in step 2. Never paste it into a chat with an AI.
 
 <details>
 <summary>Don't have Claude Code or uv yet?</summary>
@@ -150,6 +164,11 @@ irm https://astral.sh/uv/install.ps1 | iex
 uv tool install git+https://github.com/relive-studio/claude-gateway-mcp
 ```
 
+Then **open a new terminal** and check it: `claude-gateway-mcp --version`
+prints the version. If it says *command not found*, run `uv tool update-shell`,
+open a new terminal again, and retry (uv puts the command in `~/.local/bin`,
+which a fresh install may not have on its `PATH` yet).
+
 **2. Set it up** (a guided wizard):
 
 ```bash
@@ -161,8 +180,18 @@ stored only in that profile's private `settings.json`), and which app to
 connect. It can run one real test call and add itself to Claude Desktop (with
 a backup of its config) or Claude Code. Nothing is written without your yes.
 
-**3. Use it.** Quit and reopen Claude Desktop (or start a new Claude Code
-session), then ask in plain words:
+**3. Check it in your app.** Quit Claude Desktop completely (macOS: ⌘Q;
+Windows: right-click the tray icon, Quit; closing the window is not enough)
+and open it again. In a new chat, ask:
+
+> *Call gateway_status.*
+
+You should see Claude ask to use the `gateway_status` tool from
+`claude-gateway`; allow it, and it answers with your gateway, profile and a
+masked key. In Claude Code, start a new session and run `/mcp`:
+`claude-gateway` is listed as connected.
+
+**4. Use it.** Ask in plain words:
 
 > *Use gateway_chat to ask DeepSeek for a second opinion on `src/app.py`, read-only.*
 
@@ -170,7 +199,9 @@ session), then ask in plain words:
 > summary with yours.*
 
 The tools appear as `gateway_status`, `gateway_models`, `gateway_chat`, and so
-on (see [Tools](#tools)). If something is off, run `claude-gateway-mcp doctor`.
+on (see [Tools](#tools)). Your app asks before each tool call unless you allow
+it permanently. If something is off, run `claude-gateway-mcp doctor`, and see
+[Troubleshooting](#troubleshooting).
 
 **Update** with `uv tool upgrade claude-gateway-mcp`; **remove** with
 `uv tool uninstall claude-gateway-mcp` (then delete the `claude-gateway` entry

@@ -63,7 +63,7 @@ PROVIDERS: dict[str, Provider] = {
         usage_url="https://opencode.ai/inference/go/v1/usage",
         key_env=("OPENCODE_GO_API_KEY", "OPENCODE_API_KEY"),
         catalog="opencode",
-        docs_url="https://opencode.ai/docs/go",
+        docs_url="https://opencode.ai/docs/console/go/",
         model_hint="deepseek-v4.1-flash",
         notes=(
             "Flat-rate subscription. Model ids are the catalog ids as printed "
@@ -77,7 +77,7 @@ PROVIDERS: dict[str, Provider] = {
         models_url="https://opencode.ai/inference/v1/models",
         key_env=("OPENCODE_ZEN_API_KEY", "OPENCODE_API_KEY"),
         catalog="opencode",
-        docs_url="https://opencode.ai/docs/zen",
+        docs_url="https://opencode.ai/docs/console/models/",
         model_hint="",
         notes=(
             "Pay-per-token, a handful of ids are free. A Go key does not cover "
@@ -110,7 +110,7 @@ PROVIDERS: dict[str, Provider] = {
         models_url="https://api.fireworks.ai/inference/v1/models",
         key_env=("FIREWORKS_API_KEY",),
         catalog="fireworks",
-        docs_url="https://docs.fireworks.ai/ecosystem/integrations/claude-code",
+        docs_url="https://docs.fireworks.ai/nexus/harnesses",
         model_hint="accounts/fireworks/models/kimi-k3",
         extra_env={"CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1"},
         notes=(
