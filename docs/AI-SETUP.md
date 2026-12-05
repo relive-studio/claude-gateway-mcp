@@ -7,7 +7,7 @@ install.
 
 ---
 
-You are installing **claude-gateway-mcp** on this machine: an MCP server that
+You are installing **relive-relay** on this machine: an MCP server that
 lets Claude Desktop delegate individual turns to a separate Claude Code install
 running on a third-party Anthropic-compatible gateway.
 
@@ -32,11 +32,11 @@ Steps:
 2. **uv.** Run `uv --version`. If it is missing, install it
    (`curl -LsSf https://astral.sh/uv/install.sh | sh`, or
    `irm https://astral.sh/uv/install.ps1 | iex` on Windows).
-3. **Install.** `uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`.
-   This puts `claude-gateway-mcp` on the `PATH`; use it for every command below.
-   (A human can do steps 4 to 7 in one go with `claude-gateway-mcp init`, which
+3. **Install.** `uv tool install git+https://github.com/relive-studio/relive-relay`.
+   This puts `relive-relay` on the `PATH`; use it for every command below.
+   (A human can do steps 4 to 7 in one go with `relive-relay init`, which
    asks for the key itself; prefer that when the user is at the keyboard.)
-4. **Pick a gateway.** Run `claude-gateway-mcp providers` and
+4. **Pick a gateway.** Run `relive-relay providers` and
    choose `opencode-go`, `opencode-zen`, `openrouter`, `fireworks`, or `custom`
    (then also pass `--base-url`). If unsure, ask me which key I have.
 5. **Create the profile** without putting the key on the command line:
@@ -44,16 +44,16 @@ Steps:
    - key in a file: `--key-file /path/to/key.txt`;
    - otherwise the command prompts hidden on a terminal.
    ```bash
-   claude-gateway-mcp setup --provider <provider> --profile <name>
+   relive-relay setup --provider <provider> --profile <name>
    ```
-6. **Verify.** `claude-gateway-mcp doctor --profile <name>`
+6. **Verify.** `relive-relay doctor --profile <name>`
    must show the right base URL, `key : … via <source>`, a CLI version and,
    for gateways that publish one, a non-empty catalog (a `custom` gateway
    without `/v1/models` is fine with an explicit model). Then
-   `claude-gateway-mcp doctor --profile <name> --smoke`
+   `relive-relay doctor --profile <name> --smoke`
    must return `ok` from the model.
 7. **Wire it up.** Run
-   `claude-gateway-mcp desktop-json --profile <name>`; it
+   `relive-relay desktop-json --profile <name>`; it
    prints your OS's Desktop config path. Merge the printed `mcpServers` block into
    that file (it holds no key; the server reads it from the profile), or run the same command with
    `--write` (timestamped backup first). If Claude Desktop is on Windows and this

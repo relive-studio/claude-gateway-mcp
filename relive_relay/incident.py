@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -42,7 +42,7 @@ def runs_path() -> Path:
 
 
 def _enabled() -> bool:
-    return os.environ.get("CLAUDE_GATEWAY_RUN_LOG", "1").strip().lower() not in (
+    return config.env("RUN_LOG", "1").lower() not in (
         "0", "false", "off", "no",
     )
 
@@ -177,7 +177,7 @@ def incident(p: config.Profile, key: str, runs: list[dict]) -> str:
     good = [r for r in runs if r.get("ok")]
     bad = [r for r in runs if not r.get("ok")]
     lines = [
-        "# claude-gateway-mcp incident report",
+        "# relive-relay incident report",
         "",
         f"- package: {__version__}",
         f"- platform: {compat.summary()}",

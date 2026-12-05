@@ -9,7 +9,7 @@ Please **do not open a public issue** for a vulnerability. Use GitHub's private
 reporting instead: the repository's **Security** tab, then **Report a
 vulnerability**. Only the maintainers can see it.
 
-Useful details: the version (`claude-gateway-mcp --version`), the OS, the
+Useful details: the version (`relive-relay --version`), the OS, the
 gateway, and the smallest steps that show the problem. Never include a real
 key; a placeholder is enough.
 

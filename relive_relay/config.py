@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -61,17 +61,39 @@ class Profile:
         return (self.base_url or self.spec.base_url).rstrip("/")
 
 
+# Names this project used before it was called relive-relay. They are still
+# read, so an install made under the old name keeps its profiles and settings.
+LEGACY_ENV_PREFIX = "CLAUDE_GATEWAY_"
+LEGACY_APP = "claude-gateway-mcp"
+
+
+def env(name: str, default: str = "") -> str:
+    """`RELIVE_RELAY_<name>`, else the legacy `CLAUDE_GATEWAY_<name>`, else `default`."""
+    for prefix in ("RELIVE_RELAY_", LEGACY_ENV_PREFIX):
+        value = os.environ.get(prefix + name, "").strip()
+        if value:
+            return value
+    return default
+
+
 def home() -> Path:
-    """Gateway home: config + thread memory. `CLAUDE_GATEWAY_HOME` overrides."""
-    env = os.environ.get("CLAUDE_GATEWAY_HOME", "").strip()
-    if env:
-        return Path(env).expanduser()
-    return compat.data_home("claude-gateway-mcp")
+    """Gateway home: config + thread memory. `RELIVE_RELAY_HOME` overrides.
+
+    Falls back to the folder of the project's former name when only that one exists.
+    """
+    chosen = env("HOME")
+    if chosen:
+        return Path(chosen).expanduser()
+    current = compat.data_home("relive-relay")
+    legacy = compat.data_home(LEGACY_APP)
+    if not current.exists() and legacy.is_dir():
+        return legacy
+    return current
 
 
 def store_path() -> Path:
-    env = os.environ.get("CLAUDE_GATEWAY_CONFIG", "").strip()
-    return Path(env).expanduser() if env else home() / STORE_NAME
+    chosen = env("CONFIG")
+    return Path(chosen).expanduser() if chosen else home() / STORE_NAME
 
 
 def load_store() -> dict:
@@ -146,14 +168,14 @@ def env_profile() -> Profile:
         )
     raise providers.GatewayError(
         "no gateway profiles yet. Create one:\n"
-        "  python -m claude_gateway_mcp setup --provider opencode-go --profile opencode-go"
+        "  python -m relive_relay setup --provider opencode-go --profile opencode-go"
     )
 
 
 def profile(name: str = "", data: dict | None = None) -> Profile:
     data = load_store() if data is None else data
     known = profiles(data)
-    chosen = (name or os.environ.get("CLAUDE_GATEWAY_PROFILE", "")).strip()
+    chosen = (name or env("PROFILE")).strip()
     stored = str(data.get("default_profile") or "").strip()
     if not chosen and stored in known:
         chosen = stored  # a stale stored default falls through to the logic below
@@ -176,10 +198,10 @@ def workdir(p: Profile, cwd: str = "") -> Path:
     """The working directory for one delegated turn.
 
     A host (Craft Anything, an editor) often passes no cwd at all, so the
-    profile's `default_cwd` and `CLAUDE_GATEWAY_CWD` exist to keep the
+    profile's `default_cwd` and `RELIVE_RELAY_CWD` exist to keep the
     delegated turn's file tools somewhere sensible.
     """
-    chosen = (cwd or p.default_cwd or os.environ.get("CLAUDE_GATEWAY_CWD", "")).strip()
+    chosen = (cwd or p.default_cwd or env("CWD")).strip()
     return Path(chosen).expanduser() if chosen else Path.cwd()
 
 

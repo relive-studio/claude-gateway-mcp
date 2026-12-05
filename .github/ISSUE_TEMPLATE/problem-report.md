@@ -8,7 +8,7 @@ labels: bug
 
 ## What happened
 
-<!-- Paste the output of `claude-gateway-mcp report`. It is already scrubbed of
+<!-- Paste the output of `relive-relay report`. It is already scrubbed of
 keys, bearer headers, emails and home paths, and nothing was uploaded. Review it
 before posting and remove anything you consider private. -->
 

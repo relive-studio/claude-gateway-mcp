@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -13,13 +13,6 @@
 # details. You should have received a copy of it along with this program (the
 # LICENSE file); if not, see <https://www.gnu.org/licenses/>.
 
-"""claude-gateway-mcp: a second Claude Code, on someone else's models.
+from .cli import main
 
-Claude Desktop (or any MCP client) delegates a turn to a *separate* Claude Code
-install pointed at an Anthropic-compatible gateway. Claude Desktop keeps its own
-Anthropic subscription; only the delegated turn runs on the gateway.
-"""
-
-__version__ = "0.1.0"
-
-__all__ = ["__version__"]
+raise SystemExit(main())

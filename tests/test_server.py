@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -27,7 +27,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from claude_gateway_mcp import __version__
+from relive_relay import __version__
 
 ROOT = Path(__file__).resolve().parent.parent
 EXPECTED = {
@@ -42,10 +42,10 @@ class StdioServer(unittest.TestCase):
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
 
-        env = dict(os.environ, PYTHONPATH=str(ROOT), CLAUDE_GATEWAY_RUN_LOG="0")
+        env = dict(os.environ, PYTHONPATH=str(ROOT), RELIVE_RELAY_RUN_LOG="0")
         params = StdioServerParameters(
             command=sys.executable,
-            args=["-m", "claude_gateway_mcp", "serve"], env=env,
+            args=["-m", "relive_relay", "serve"], env=env,
         )
 
         async def probe():

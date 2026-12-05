@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -144,7 +144,7 @@ def get(provider_id: str) -> Provider:
 
 
 def table() -> str:
-    """Human-readable provider reference, also used by `claude-gateway-mcp providers`."""
+    """Human-readable provider reference, also used by `relive-relay providers`."""
     rows = []
     for p in PROVIDERS.values():
         rows.append(f"{p.id}")

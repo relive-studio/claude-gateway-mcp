@@ -6,7 +6,7 @@ labels: model card
 
 ## Card
 
-<!-- `claude-gateway-mcp report --card` prints this. Paste it as-is; it is
+<!-- `relive-relay report --card` prints this. Paste it as-is; it is
 built from measured runs, with `untested` for anything you did not run. -->
 
 ```yaml

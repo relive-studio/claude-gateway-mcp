@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -52,7 +52,7 @@ def _candidates():
     A real executable always wins over a shell shim: shims only add a shell in
     between, and on Windows `.cmd` shims cannot be launched by path at all.
     """
-    env = os.environ.get("CLAUDE_GATEWAY_CLI", "").strip()
+    env = config.env("CLI")
     if env:
         yield Path(env).expanduser()
     home = Path.home()
@@ -90,7 +90,7 @@ def find_cli() -> Path:
         if path.is_file():
             return path
     raise providers.GatewayError(
-        "Claude Code CLI not found. Install it or set CLAUDE_GATEWAY_CLI "
+        "Claude Code CLI not found. Install it or set RELIVE_RELAY_CLI "
         "to the binary.\n" + compat.INSTALL_HINT +
         "looked in:\n  " + "\n  ".join(tried)
     )

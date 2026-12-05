@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from claude_gateway_mcp import catalog, claude_cli, compat, config, providers
+from relive_relay import catalog, claude_cli, compat, config, providers
 
 
 class CatalogNormalization(unittest.TestCase):
@@ -137,9 +137,9 @@ class Store(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        os.environ["CLAUDE_GATEWAY_HOME"] = self.tmp.name
-        self.addCleanup(os.environ.pop, "CLAUDE_GATEWAY_HOME", None)
-        os.environ.pop("CLAUDE_GATEWAY_PROFILE", None)
+        os.environ["RELIVE_RELAY_HOME"] = self.tmp.name
+        self.addCleanup(os.environ.pop, "RELIVE_RELAY_HOME", None)
+        os.environ.pop("RELIVE_RELAY_PROFILE", None)
 
     def test_round_trip_and_default_profile(self):
         self.assertEqual(config.load_store()["profiles"], {})

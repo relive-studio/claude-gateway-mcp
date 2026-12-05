@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -35,15 +35,15 @@ from . import __version__, compat, config, providers, report
 
 def command_hint() -> str:
     """How to run this CLI on this machine, for the "next steps" we print."""
-    if shutil.which("claude-gateway-mcp"):
-        return "claude-gateway-mcp"
-    return f'"{sys.executable}" -m claude_gateway_mcp'
+    if shutil.which("relive-relay"):
+        return "relive-relay"
+    return f'"{sys.executable}" -m relive_relay'
 
 
 def needs_pythonpath() -> bool:
     """True only when running from a source tree that was never installed."""
     try:
-        metadata.distribution("claude-gateway-mcp")
+        metadata.distribution("relive-relay")
         return False
     except metadata.PackageNotFoundError:
         return True
@@ -55,16 +55,16 @@ def server_entry(profile: str = "", home: str = "", wsl: bool = False) -> dict:
     if needs_pythonpath() and not wsl:
         env["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent).replace("\\", "/")
     if profile:
-        env["CLAUDE_GATEWAY_PROFILE"] = profile
+        env["RELIVE_RELAY_PROFILE"] = profile
     if home:
-        env["CLAUDE_GATEWAY_HOME"] = str(Path(home).expanduser()).replace("\\", "/")
+        env["RELIVE_RELAY_HOME"] = str(Path(home).expanduser()).replace("\\", "/")
     if wsl:
         # Claude Desktop runs on Windows; it can only start a Linux command
         # through wsl.exe, with the package installed inside WSL.
         return {"command": "wsl.exe",
-                "args": ["-e", "python3", "-m", "claude_gateway_mcp", "serve"], "env": env}
+                "args": ["-e", "python3", "-m", "relive_relay", "serve"], "env": env}
     return {"command": sys.executable.replace("\\", "/"),
-            "args": ["-m", "claude_gateway_mcp", "serve"], "env": env}
+            "args": ["-m", "relive_relay", "serve"], "env": env}
 
 
 def claude_code_command(name: str, entry: dict) -> list[str]:
@@ -242,7 +242,7 @@ def cmd_init(args) -> int:
             "`desktop-json --write` instead."
         )
     run = command_hint()
-    print("claude-gateway-mcp setup. Ctrl+C stops at any point; nothing is written")
+    print("relive-relay setup. Ctrl+C stops at any point; nothing is written")
     print("without your answer.\n")
 
     ids = sorted(providers.PROVIDERS)
@@ -278,18 +278,18 @@ def cmd_init(args) -> int:
     entry = server_entry(name)
     if choice == "1":
         target = compat.desktop_config_path()
-        if _yes(f"     Add 'claude-gateway' to {target}?"):
-            path, backup = compat.write_desktop_config("claude-gateway", entry)
+        if _yes(f"     Add 'relive-relay' to {target}?"):
+            path, backup = compat.write_desktop_config("relive-relay", entry)
             print(f"     written: {path}")
             print(f"     backup : {backup or '(new file)'}")
             print("     Quit Claude Desktop completely and reopen it.")
     elif choice == "2":
-        argv = claude_code_command("claude-gateway", entry)
+        argv = claude_code_command("relive-relay", entry)
         print("     " + subprocess.list2cmdline(argv))
         if shutil.which("claude") and _yes("     Run this command now?"):
             subprocess.run(argv, check=False)
     else:
-        print(json.dumps({"mcpServers": {"claude-gateway": entry}}, indent=2))
+        print(json.dumps({"mcpServers": {"relive-relay": entry}}, indent=2))
 
     print("\nDone. In your app, try:")
     print('     "Use gateway_chat to ask the gateway model for a second opinion on')
@@ -300,7 +300,7 @@ def cmd_init(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="claude-gateway-mcp",
+        prog="relive-relay",
         description="Run a second Claude Code on a third-party Anthropic-compatible "
                     "gateway, and call it from Claude Desktop over MCP.",
     )
@@ -349,7 +349,7 @@ def build_parser() -> argparse.ArgumentParser:
     rep.set_defaults(func=cmd_report)
 
     desktop = sub.add_parser("desktop-json", help="print a ready claude_desktop_config.json block")
-    desktop.add_argument("--name", default="claude-gateway")
+    desktop.add_argument("--name", default="relive-relay")
     desktop.add_argument("--profile", default="")
     desktop.add_argument("--home", default="")
     desktop.add_argument("--write", action="store_true",

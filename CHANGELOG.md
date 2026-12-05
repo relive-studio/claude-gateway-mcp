@@ -9,6 +9,10 @@ the tool surface or `gateways.json`.
 First public cut. Dual-licensed: AGPL-3.0, or a commercial license from the
 copyright holder.
 
+Released as `relive-relay`; the project was called `claude-gateway-mcp` during
+development. Old `CLAUDE_GATEWAY_*` variables and the old data folder are still
+read when the new `RELIVE_RELAY_*` ones are absent.
+
 ### Added
 
 - MCP server with seven `gateway_*` tools: `gateway_status`, `gateway_models`,
@@ -22,8 +26,8 @@ copyright holder.
 - Profiles in `gateways.json` with key resolution from `key_command`, provider
   env var, or the profile's `settings.json`; keys are only ever shown masked.
 - stdio transport by default; `serve --http` for remote hosts.
-- One-command install with `uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`,
-  and `claude-gateway-mcp init`, a guided first run: gateway, hidden key
+- One-command install with `uv tool install git+https://github.com/relive-studio/relive-relay`,
+  and `relive-relay init`, a guided first run: gateway, hidden key
   prompt, an optional real test call, and connecting Claude Desktop or Claude
   Code (each write asks first). Generated configs need no `PYTHONPATH` once
   the package is installed.
@@ -31,8 +35,8 @@ copyright holder.
   `desktop-json [--write] [--wsl] [--claude-code]` (`--write` keeps a
   timestamped backup).
 - Local-only, redacted run log and `gateway_report` markdown reports; no
-  telemetry or upload path. `CLAUDE_GATEWAY_RUN_LOG=0` disables the log.
-- Model card `models/deepseek-v4.1-flash.yaml` and the `claude-gateway` skill.
+  telemetry or upload path. `RELIVE_RELAY_RUN_LOG=0` disables the log.
+- Model card `models/deepseek-v4.1-flash.yaml` and the `relive-relay` skill.
 - CI on Linux (Python 3.10–3.13), Windows and macOS, plus a job on mcp 1.x;
   a test starts the real stdio server and lists its tools.
 
@@ -53,7 +57,7 @@ copyright holder.
 - A stale `default_profile` no longer blocks every call.
 - Model and session ids are validated before reaching argv (a Windows `.cmd`
   shim passes argv through `cmd.exe`).
-- Bare `claude-gateway-mcp` (no subcommand) serves stdio as documented
+- Bare `relive-relay` (no subcommand) serves stdio as documented
   instead of crashing.
 - `desktop-json --wsl --write` is refused inside WSL, where it would edit a
   file Claude Desktop never reads.

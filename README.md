@@ -1,12 +1,12 @@
 <p align="center">
   <img src="assets/banner.jpg" width="880"
-       alt="One agent, one gateway, every model: an agent's request passes through the claude-gateway-mcp gateway and fans out to many model providers.">
+       alt="One agent, one gateway, every model: an agent's request passes through the relive-relay gateway and fans out to many model providers.">
 </p>
 
 <p align="center"><sub>Provider logos are trademarks of their respective owners, shown only to
 indicate compatibility. No affiliation or endorsement is implied.</sub></p>
 
-# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" width="36" alt=""></picture> claude-gateway-mcp
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" width="36" alt=""></picture> relive-relay
 
 **One agent. One gateway. Every model.** Give your AI agent a second Claude
 Code that runs on other models.
@@ -51,7 +51,7 @@ for each call.
 Claude Desktop            (your Anthropic subscription, unchanged)
       │  MCP over stdio
       ▼
-claude-gateway-mcp ──────► claude -p --output-format json
+relive-relay ──────► claude -p --output-format json
       │                       CLAUDE_CONFIG_DIR = <profile dir>
       │                       ANTHROPIC_BASE_URL = <gateway>
       │                       ANTHROPIC_AUTH_TOKEN = <key>
@@ -98,7 +98,7 @@ stale, and you never have to guess a prefix.
 
 Same code on Windows, macOS and Linux. Every OS difference (binary discovery,
 the Desktop config path, shims, the store directory) lives in
-`claude_gateway_mcp/compat.py`, and the prompt always travels on **stdin**, so
+`relive_relay/compat.py`, and the prompt always travels on **stdin**, so
 no shell ever has to quote it.
 
 | | Windows | macOS | Linux |
@@ -108,14 +108,14 @@ no shell ever has to quote it.
 | launcher it finds | `%USERPROFILE%\.local\bin\claude.exe`, then npm `.cmd`, WinGet | `~/.local/bin/claude`, `/opt/homebrew/bin/claude` | `~/.local/bin/claude`, `/usr/local/bin/claude` |
 | Python in the venv | `.venv\Scripts\python.exe` | `.venv/bin/python` | `.venv/bin/python` |
 | Claude Desktop config | `%APPDATA%\Claude\claude_desktop_config.json` | `~/Library/Application Support/Claude/claude_desktop_config.json` | `~/.config/Claude/claude_desktop_config.json` |
-| profile store | `%LOCALAPPDATA%\claude-gateway-mcp` | `~/Library/Application Support/claude-gateway-mcp` | `~/.local/share/claude-gateway-mcp` |
+| profile store | `%LOCALAPPDATA%\relive-relay` | `~/Library/Application Support/relive-relay` | `~/.local/share/relive-relay` |
 | shims | `.cmd`/`.bat` via `cmd.exe`, `.ps1` via `powershell.exe -File` | — | — |
 
 `desktop-json` prints the config path for your OS. `--write` merges the block
 into that file (timestamped backup first) and `--wsl` emits a `wsl.exe` command.
 
 **WSL**: Claude Desktop runs on Windows, so it cannot start a Linux path. Install
-the package *inside* WSL (`uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`), run
+the package *inside* WSL (`uv tool install git+https://github.com/relive-studio/relive-relay`), run
 `desktop-json --wsl` there, and paste the printed block into the Windows config
 (`%APPDATA%\Claude\claude_desktop_config.json`). `--write` is refused under
 `--wsl` because it would edit a Linux file Desktop never reads.
@@ -161,10 +161,10 @@ irm https://astral.sh/uv/install.ps1 | iex
 **1. Install** (one command, same on every OS):
 
 ```bash
-uv tool install git+https://github.com/relive-studio/claude-gateway-mcp
+uv tool install git+https://github.com/relive-studio/relive-relay
 ```
 
-Then **open a new terminal** and check it: `claude-gateway-mcp --version`
+Then **open a new terminal** and check it: `relive-relay --version`
 prints the version. If it says *command not found*, run `uv tool update-shell`,
 open a new terminal again, and retry (uv puts the command in `~/.local/bin`,
 which a fresh install may not have on its `PATH` yet).
@@ -172,7 +172,7 @@ which a fresh install may not have on its `PATH` yet).
 **2. Set it up** (a guided wizard):
 
 ```bash
-claude-gateway-mcp init
+relive-relay init
 ```
 
 It asks four things: which gateway, a profile name, your key (hidden prompt,
@@ -187,9 +187,9 @@ and open it again. In a new chat, ask:
 > *Call gateway_status.*
 
 You should see Claude ask to use the `gateway_status` tool from
-`claude-gateway`; allow it, and it answers with your gateway, profile and a
+`relive-relay`; allow it, and it answers with your gateway, profile and a
 masked key. In Claude Code, start a new session and run `/mcp`:
-`claude-gateway` is listed as connected.
+`relive-relay` is listed as connected.
 
 **4. Use it.** Ask in plain words:
 
@@ -200,11 +200,11 @@ masked key. In Claude Code, start a new session and run `/mcp`:
 
 The tools appear as `gateway_status`, `gateway_models`, `gateway_chat`, and so
 on (see [Tools](#tools)). Your app asks before each tool call unless you allow
-it permanently. If something is off, run `claude-gateway-mcp doctor`, and see
+it permanently. If something is off, run `relive-relay doctor`, and see
 [Troubleshooting](#troubleshooting).
 
-**Update** with `uv tool upgrade claude-gateway-mcp`; **remove** with
-`uv tool uninstall claude-gateway-mcp` (then delete the `claude-gateway` entry
+**Update** with `uv tool upgrade relive-relay`; **remove** with
+`uv tool uninstall relive-relay` (then delete the `relive-relay` entry
 from your app's MCP config).
 
 ### Manual setup (no wizard)
@@ -216,11 +216,11 @@ profiles:
 # a profile: isolated Claude Code config + gateway + default model.
 # The key comes from a hidden prompt, the provider env var
 # (OPENROUTER_API_KEY, ...), --key-file <path>, or "key_command" in the profile.
-claude-gateway-mcp setup --provider openrouter --profile or
+relive-relay setup --provider openrouter --profile or
 
-claude-gateway-mcp doctor --profile or --smoke          # one real round trip
-claude-gateway-mcp desktop-json --profile or --write    # add it to Claude Desktop
-claude-gateway-mcp desktop-json --profile or --claude-code   # print the Claude Code line
+relive-relay doctor --profile or --smoke          # one real round trip
+relive-relay desktop-json --profile or --write    # add it to Claude Desktop
+relive-relay desktop-json --profile or --claude-code   # print the Claude Code line
 ```
 
 `desktop-json` without `--write` only prints the block, which looks like this
@@ -229,10 +229,10 @@ claude-gateway-mcp desktop-json --profile or --claude-code   # print the Claude 
 ```json
 {
   "mcpServers": {
-    "claude-gateway": {
+    "relive-relay": {
       "command": "/path/to/python",
-      "args": ["-m", "claude_gateway_mcp", "serve"],
-      "env": { "CLAUDE_GATEWAY_PROFILE": "or" }
+      "args": ["-m", "relive_relay", "serve"],
+      "env": { "RELIVE_RELAY_PROFILE": "or" }
     }
   }
 }
@@ -247,25 +247,25 @@ claude-gateway-mcp desktop-json --profile or --claude-code   # print the Claude 
 ### From source (contributors)
 
 ```bash
-git clone https://github.com/relive-studio/claude-gateway-mcp
-cd claude-gateway-mcp
+git clone https://github.com/relive-studio/relive-relay
+cd relive-relay
 uv venv && uv pip install -e .        # or: python -m venv .venv && pip install -e .
 .venv/bin/python -m unittest discover -s tests -t .   # Windows: .venv\Scripts\python.exe
 ```
 
 ### Use it from other MCP hosts
 
-`claude-gateway` is plain MCP: **stdio** by default, and **streamable HTTP**
+`relive-relay` is plain MCP: **stdio** by default, and **streamable HTTP**
 with `serve --http` for hosts that connect over a URL (ChatGPT). The command,
 args and env are the same everywhere; only the wrapping differs. Get the exact
 values for your machine with `desktop-json`.
 
 A host often passes no working directory, which is why the profile has
-`default_cwd` (or `CLAUDE_GATEWAY_CWD`): the delegated turn's file tools
+`default_cwd` (or `RELIVE_RELAY_CWD`): the delegated turn's file tools
 start there.
 
 Each host's own config format, with the same command, args and env. Replace
-`/path/to/python` with the `command` that `claude-gateway-mcp desktop-json`
+`/path/to/python` with the `command` that `relive-relay desktop-json`
 prints for your machine (an absolute path, because apps started from a dock or
 start menu often do not see your shell's `PATH`):
 
@@ -273,15 +273,15 @@ start menu often do not see your shell's `PATH`):
 <summary><b>Codex CLI</b> (<code>~/.codex/config.toml</code>)</summary>
 
 ```toml
-[mcp_servers.claude_gateway]
+[mcp_servers.relive_relay]
 command = '/path/to/python'
-args = ["-m", "claude_gateway_mcp", "serve"]
+args = ["-m", "relive_relay", "serve"]
 startup_timeout_sec = 30
 tool_timeout_sec = 900
 
-[mcp_servers.claude_gateway.env]
-CLAUDE_GATEWAY_PROFILE = "go"
-CLAUDE_GATEWAY_CWD = '/path/to/your/project'
+[mcp_servers.relive_relay.env]
+RELIVE_RELAY_PROFILE = "go"
+RELIVE_RELAY_CWD = '/path/to/your/project'
 ```
 </details>
 
@@ -289,13 +289,13 @@ CLAUDE_GATEWAY_CWD = '/path/to/your/project'
 <summary><b>OpenCode</b> (<code>~/.config/opencode/opencode.jsonc</code>, under <code>mcp</code>)</summary>
 
 ```jsonc
-"claude-gateway": {
+"relive-relay": {
   "type": "local",
   "command": ["/path/to/python",
-              "-m", "claude_gateway_mcp", "serve"],
+              "-m", "relive_relay", "serve"],
   "environment": {
-    "CLAUDE_GATEWAY_PROFILE": "go",
-    "CLAUDE_GATEWAY_CWD": "/path/to/your/project"
+    "RELIVE_RELAY_PROFILE": "go",
+    "RELIVE_RELAY_CWD": "/path/to/your/project"
   },
   "timeout": { "startup": 30000, "execution": 900000 }
 }
@@ -307,12 +307,12 @@ CLAUDE_GATEWAY_CWD = '/path/to/your/project'
 
 ```yaml
 mcp_servers:
-  claude-gateway:
+  relive-relay:
     command: /path/to/python
-    args: [-m, claude_gateway_mcp, serve]
+    args: [-m, relive_relay, serve]
     env:
-      CLAUDE_GATEWAY_PROFILE: go
-      CLAUDE_GATEWAY_CWD: /path/to/your/project
+      RELIVE_RELAY_PROFILE: go
+      RELIVE_RELAY_CWD: /path/to/your/project
     enabled: true
 ```
 </details>
@@ -324,7 +324,7 @@ They cannot start a local process, so they need the HTTP transport plus an
 HTTPS URL:
 
 ```bash
-claude-gateway-mcp serve --http --host 127.0.0.1 --port 8787
+relive-relay serve --http --host 127.0.0.1 --port 8787
 # MCP endpoint: http://127.0.0.1:8787/mcp
 ```
 
@@ -369,10 +369,10 @@ directory (`--continue`), anything else is treated as a session id (`--resume`).
 ## Profiles
 
 One file holds everything except keys: `gateways.json` in the gateway home
-(`%LOCALAPPDATA%\claude-gateway-mcp` on Windows,
-`~/Library/Application Support/claude-gateway-mcp` on macOS,
-`~/.local/share/claude-gateway-mcp` on Linux; override with
-`CLAUDE_GATEWAY_HOME`).
+(`%LOCALAPPDATA%\relive-relay` on Windows,
+`~/Library/Application Support/relive-relay` on macOS,
+`~/.local/share/relive-relay` on Linux; override with
+`RELIVE_RELAY_HOME`).
 
 ```json
 {
@@ -380,12 +380,12 @@ One file holds everything except keys: `gateways.json` in the gateway home
   "profiles": {
     "or": {
       "provider": "openrouter",
-      "config_dir": "~/.local/share/claude-gateway-mcp/claude/or",
+      "config_dir": "~/.local/share/relive-relay/claude/or",
       "model": "anthropic/claude-sonnet-4.5"
     },
     "go": {
       "provider": "opencode-go",
-      "config_dir": "~/.local/share/claude-gateway-mcp/claude/go",
+      "config_dir": "~/.local/share/relive-relay/claude/go",
       "model": "deepseek-v4.1-flash"
     }
   }
@@ -406,21 +406,25 @@ Key resolution order, first hit wins:
 Step 3 is why this drops onto an existing third-party Claude Code setup — point
 `config_dir` at it and the key is already there.
 
-Env overrides: `CLAUDE_GATEWAY_PROFILE`, `CLAUDE_GATEWAY_CONFIG` (store path),
-`CLAUDE_GATEWAY_HOME`, `CLAUDE_GATEWAY_CLI` (`claude` binary).
+Env overrides: `RELIVE_RELAY_PROFILE`, `RELIVE_RELAY_CONFIG` (store path),
+`RELIVE_RELAY_HOME`, `RELIVE_RELAY_CLI` (`claude` binary).
+
+The project was called `claude-gateway-mcp` before its first release. Its old
+`CLAUDE_GATEWAY_*` variables and its old data folder are still read when the
+new ones are absent, so an install made under that name keeps working.
 
 ## CLI
 
 ```text
-claude-gateway-mcp [serve] [--http --host … --port …]   # MCP stdio (default) or HTTP
-claude-gateway-mcp init                          # guided first run (interactive)
-claude-gateway-mcp providers                     # gateways, bases, key vars
-claude-gateway-mcp setup --provider … [--profile …] [--config-dir …]
+relive-relay [serve] [--http --host … --port …]   # MCP stdio (default) or HTTP
+relive-relay init                          # guided first run (interactive)
+relive-relay providers                     # gateways, bases, key vars
+relive-relay setup --provider … [--profile …] [--config-dir …]
                         [--model …] [--base-url …] [--key-file …] [--key-env …]
                         [--no-key] [--force]
-claude-gateway-mcp doctor [--profile …] [--smoke] [--model …]
-claude-gateway-mcp report [--profile …] [--card]
-claude-gateway-mcp desktop-json [--profile …] [--name …] [--write] [--wsl]
+relive-relay doctor [--profile …] [--smoke] [--model …]
+relive-relay report [--profile …] [--card]
+relive-relay desktop-json [--profile …] [--name …] [--write] [--wsl]
                                 [--claude-code]
 ```
 
@@ -483,13 +487,13 @@ Run it yourself with `CLAUDE_CONFIG_DIR=<config_dir> claude`.
 
 | symptom | fix |
 |---|---|
-| `Claude Code CLI not found` | install it, or set `CLAUDE_GATEWAY_CLI` to the binary |
+| `Claude Code CLI not found` | install it, or set `RELIVE_RELAY_CLI` to the binary |
 | `401 Invalid bearer token` | key is wrong/expired, or `ANTHROPIC_API_KEY` is set; re-run `doctor` |
 | `404 … /v1/v1/messages` | base URL includes `/v1`; drop it |
 | `429 FreeUsageLimitError` | free tier exhausted for that model; pick another or use a paid id |
 | `400 … isn't included in OpenCode Go` | Zen-only id on a Go key; filter with `gateway_models(match="go")` or add a Zen profile |
 | `model not found` | ids are gateway-specific; read them from `gateway_models` |
-| tools never appear in Claude Desktop | the app was not fully quit and reopened, or the config points at a removed install; re-run `claude-gateway-mcp desktop-json --write` and check `claude-gateway-mcp doctor` |
+| tools never appear in Claude Desktop | the app was not fully quit and reopened, or the config points at a removed install; re-run `relive-relay desktop-json --write` and check `relive-relay doctor` |
 | catalog unavailable | the key cannot read `/v1/models`; `gateway_chat` may still work with an explicit model |
 
 ## Reporting a problem (no telemetry)
@@ -499,15 +503,15 @@ gateway home, with keys, bearer headers, emails and home paths replaced by
 placeholders, and prints it for you to review:
 
 ```bash
-claude-gateway-mcp report            # an incident report
-claude-gateway-mcp report --card     # a models/<id>.yaml card
+relive-relay report            # an incident report
+relive-relay report --card     # a models/<id>.yaml card
 ```
 
 It is built from the local run log (model, gateway host, tool mode, ok,
 elapsed, scrubbed error). Prompts and model output are never recorded, so they
-cannot appear in it. `CLAUDE_GATEWAY_RUN_LOG=0` turns the log off.
+cannot appear in it. `RELIVE_RELAY_RUN_LOG=0` turns the log off.
 
-Post it as a GitHub issue. For agents, `skills/claude-gateway/SKILL.md` tells
+Post it as a GitHub issue. For agents, `skills/relive-relay/SKILL.md` tells
 the host to call `gateway_report`, show you the result, and ask before sharing.
 
 "Not working" is a starting point, not a bug report: `doctor --smoke` and the
@@ -523,7 +527,7 @@ copy-paste brief with the exact commands, the rules (no keys in chat, no edits t
 ## Layout
 
 ```
-claude_gateway_mcp/
+relive_relay/
   compat.py       every OS difference: binary paths, Desktop config, shims, store
   providers.py    gateway registry (base URL, key var, catalog shape, gotchas)
   config.py       profiles, key resolution, settings.json writer
@@ -534,7 +538,7 @@ claude_gateway_mcp/
   incident.py     local run log, model card, incident report
   server.py       MCP surface (only module that imports `mcp`)
   cli.py          serve / setup / doctor / report / desktop-json
-skills/claude-gateway/  host-agent skill: when to delegate, how to report
+skills/relive-relay/  host-agent skill: when to delegate, how to report
 tests/            offline unit tests (no network, no keys)
 docs/PROVIDERS.md per-gateway detail
 ```

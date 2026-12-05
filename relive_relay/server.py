@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -23,7 +23,7 @@ from . import __version__, report
 try:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
-    SERVER = _Server("Claude Gateway")
+    SERVER = _Server("Relive Relay")
     # FastMCP 1.x has no version argument and would report the mcp library's
     # own version to the client; report this package's instead.
     if getattr(SERVER, "_mcp_server", None) is not None:
@@ -32,7 +32,7 @@ try:  # mcp 1.x
 except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
     from mcp.server.mcpserver import MCPServer as _Server
 
-    SERVER = _Server(name="Claude Gateway", version=__version__)
+    SERVER = _Server(name="Relive Relay", version=__version__)
     _api = "2.x"
 
 

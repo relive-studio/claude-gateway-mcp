@@ -9,7 +9,7 @@ welcome; see [`AGENTS.md`](AGENTS.md) for the project's rules and the
 - Run the offline suite: `python -m unittest discover -s tests -t . -v`
   (no keys, no network).
 - Never include a key, a real `gateways.json`, or a `settings.json` in a commit
-  or an issue. `claude-gateway-mcp report` produces a scrubbed report for you to
+  or an issue. `relive-relay report` produces a scrubbed report for you to
   review before posting.
 
 ## Licensing of contributions

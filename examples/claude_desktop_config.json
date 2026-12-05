@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "claude-gateway": {
-      "command": "/path/to/claude-gateway-mcp/.venv/bin/python",
-      "args": ["-m", "claude_gateway_mcp", "serve"],
+    "relive-relay": {
+      "command": "/path/to/relive-relay/.venv/bin/python",
+      "args": ["-m", "relive_relay", "serve"],
       "env": {
-        "PYTHONPATH": "/path/to/claude-gateway-mcp",
+        "PYTHONPATH": "/path/to/relive-relay",
         "OPENROUTER_API_KEY": "sk-or-..."
       }
     }

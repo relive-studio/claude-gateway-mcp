@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -36,7 +36,7 @@ from typing import Any
 
 from . import __version__, config, providers
 
-UA = f"claude-gateway-mcp/{__version__} (+https://github.com; claude-desktop)"
+UA = f"relive-relay/{__version__} (+https://github.com; claude-desktop)"
 _CACHE: dict[str, dict[str, Any]] = {}
 _TTL = 120
 

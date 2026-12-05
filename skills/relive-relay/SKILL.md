@@ -1,9 +1,9 @@
 ---
-name: claude-gateway
+name: relive-relay
 description: Delegate a turn from this agent to a second Claude Code install on a third-party gateway (OpenCode Go/Zen, OpenRouter, Fireworks). Use for bulk or read-only work, a second opinion, or a cheap model instead of this one; also when a gateway tool fails and a redacted report is needed.
 ---
 
-# Claude Gateway
+# Relive Relay
 
 This MCP server runs a **separate** Claude Code install against an
 Anthropic-compatible gateway and returns its answer. Your own model, subscription

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "claude-gateway-mcp"
+name = "relive-relay"
 version = "0.1.0"
 description = "MCP server that lets Claude Desktop delegate turns to a second Claude Code install pointed at a third-party Anthropic-compatible gateway (OpenCode Go/Zen, OpenRouter, Fireworks, anything)."
 readme = "README.md"
@@ -29,11 +29,11 @@ dependencies = ["mcp>=1.2,<3"]
 dev = ["pytest>=8"]
 
 [project.scripts]
-claude-gateway-mcp = "claude_gateway_mcp.cli:main"
+relive-relay = "relive_relay.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/relive-studio/claude-gateway-mcp"
-Issues = "https://github.com/relive-studio/claude-gateway-mcp/issues"
+Homepage = "https://github.com/relive-studio/relive-relay"
+Issues = "https://github.com/relive-studio/relive-relay/issues"
 
 [tool.setuptools]
-packages = ["claude_gateway_mcp"]
+packages = ["relive_relay"]

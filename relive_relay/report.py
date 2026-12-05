@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -78,11 +78,11 @@ def status(profile_name: str = "") -> str:
             f"store      : {config.store_path()}",
             "",
             "Create one (key comes from an env var, a key file, or a hidden prompt):",
-            "  python -m claude_gateway_mcp setup --provider opencode-go --profile opencode-go",
+            "  python -m relive_relay setup --provider opencode-go --profile opencode-go",
             "",
             "Supported gateways:",
             "  " + ", ".join(sorted(providers.PROVIDERS)),
-            "Run `python -m claude_gateway_mcp providers` for base URLs and key variables.",
+            "Run `python -m relive_relay providers` for base URLs and key variables.",
         ])
 
     default = str(data.get("default_profile") or "")

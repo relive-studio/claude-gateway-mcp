@@ -33,5 +33,5 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: CLI smoke (no key needed)
         run: |
-          python -m claude_gateway_mcp providers
-          python -m claude_gateway_mcp --version
+          python -m relive_relay providers
+          python -m relive_relay --version

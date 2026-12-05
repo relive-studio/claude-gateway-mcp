@@ -1,4 +1,4 @@
-# claude-gateway-mcp: an MCP server that delegates tasks to a second Claude Code
+# relive-relay: an MCP server that delegates tasks to a second Claude Code
 # running on an Anthropic-compatible gateway.
 # Copyright (C) 2026 illyacordoba
 # SPDX-License-Identifier: AGPL-3.0-only
@@ -20,7 +20,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from claude_gateway_mcp import config, incident, redact
+from relive_relay import config, incident, redact
 
 
 class Redaction(unittest.TestCase):
@@ -49,8 +49,8 @@ class RunLog(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         patcher = mock.patch.dict(os.environ, {
-            "CLAUDE_GATEWAY_HOME": self.tmp.name,
-            "CLAUDE_GATEWAY_RUN_LOG": "1",
+            "RELIVE_RELAY_HOME": self.tmp.name,
+            "RELIVE_RELAY_RUN_LOG": "1",
         }, clear=False)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -94,7 +94,7 @@ class RunLog(unittest.TestCase):
 
     def test_run_log_can_be_disabled(self):
         p = self._profile()
-        with mock.patch.dict(os.environ, {"CLAUDE_GATEWAY_RUN_LOG": "0"}):
+        with mock.patch.dict(os.environ, {"RELIVE_RELAY_RUN_LOG": "0"}):
             incident.record(p, "m", "https://g", "none", True, 0.1)
         self.assertEqual(incident.load(), [])
 

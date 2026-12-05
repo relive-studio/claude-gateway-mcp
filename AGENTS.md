@@ -1,4 +1,4 @@
-# AGENTS.md — working on claude-gateway-mcp
+# AGENTS.md — working on relive-relay
 
 Operating constraints for an AI agent changing this repository. For *installing*
 it on a machine, use [`docs/AI-SETUP.md`](docs/AI-SETUP.md) instead.
@@ -61,7 +61,7 @@ A report is a local markdown file the user reviews and posts themselves.
 There is no upload path in this repository; do not add one (no telemetry, no
 issue-creation API, no key escrow).
 
-- `gateway_report` / `claude-gateway-mcp report` builds it from the local run
+- `gateway_report` / `relive-relay report` builds it from the local run
   log (`<gateway home>/runs.jsonl`) plus environment facts.
 - `incident.record` stores only model, gateway host, tool mode, ok, elapsed and
   a scrubbed error. Prompts and model output are never recorded, by design.
@@ -73,15 +73,15 @@ issue-creation API, no key escrow).
 - A "what worked" row becomes `models/<id>.yaml` with `measured: YYYY-MM-DD`
   and `tools: {none: ok, read: ok, …}`. Anything not run stays `untested`,
   never `ok`.
-- `CLAUDE_GATEWAY_RUN_LOG=0` disables the local log.
+- `RELIVE_RELAY_RUN_LOG=0` disables the local log.
 
 ## Verify
 
 ```bash
 python -m unittest discover -s tests -t . -v      # offline, no keys
-python -m claude_gateway_mcp providers            # renders the registry
-python -m claude_gateway_mcp doctor               # real state, read-only
-python -m claude_gateway_mcp doctor --smoke       # needs a real key
+python -m relive_relay providers            # renders the registry
+python -m relive_relay doctor               # real state, read-only
+python -m relive_relay doctor --smoke       # needs a real key
 ```
 
 Before claiming a change works, run the offline tests. A `--smoke` run is the

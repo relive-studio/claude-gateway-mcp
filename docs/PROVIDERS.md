@@ -4,7 +4,7 @@ Everything here is the same three things, per gateway: the `ANTHROPIC_BASE_URL`,
 which env var holds the key, and what a model id looks like. Claude Code appends
 `/v1/messages` to the base URL itself, so **no base URL below ends in `/v1`**.
 
-Run `python -m claude_gateway_mcp providers` for the same table from the code.
+Run `python -m relive_relay providers` for the same table from the code.
 
 ---
 
@@ -27,7 +27,7 @@ ANTHROPIC_MODEL      = deepseek-v4.1-flash
   can see the whole list and pick a Go one.
 
 ```bash
-python -m claude_gateway_mcp setup --provider opencode-go --profile go \
+python -m relive_relay setup --provider opencode-go --profile go \
   --model deepseek-v4.1-flash
 ```
 
@@ -71,7 +71,7 @@ ANTHROPIC_API_KEY    = ""                                  # must be EMPTY, not 
 
 ```bash
 # asks for the key with a hidden prompt
-python -m claude_gateway_mcp setup --provider openrouter --profile or \
+python -m relive_relay setup --provider openrouter --profile or \
   --model anthropic/claude-sonnet-4.5
 ```
 
@@ -98,7 +98,7 @@ Anything that implements the Anthropic Messages API works: LiteLLM, a company
 gateway, a local router, vLLM behind a translating proxy.
 
 ```bash
-GATEWAY_API_KEY=... python -m claude_gateway_mcp setup --provider custom \
+GATEWAY_API_KEY=... python -m relive_relay setup --provider custom \
   --profile lab --base-url https://llm.example.com --model my-model
 ```
 
