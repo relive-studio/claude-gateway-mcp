@@ -57,7 +57,7 @@ class RunLog(unittest.TestCase):
 
     def _profile(self):
         return config.Profile(
-            name="craft-go", provider="opencode-go",
+            name="test-go", provider="opencode-go",
             config_dir=Path(self.tmp.name) / "config",
             model="deepseek-v4.1-flash",
             base_url="https://g.example/v1/x?token=abc",
