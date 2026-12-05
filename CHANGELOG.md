@@ -27,6 +27,8 @@ First public cut.
 - Local-only, redacted run log and `gateway_report` markdown reports; no
   telemetry or upload path. `CLAUDE_GATEWAY_RUN_LOG=0` disables the log.
 - Model card `models/deepseek-v4.1-flash.yaml` and the `claude-gateway` skill.
+- CI on Linux (Python 3.10–3.13), Windows and macOS, plus a job on mcp 1.x;
+  a test starts the real stdio server and lists its tools.
 
 ### Fixed before release
 
@@ -51,5 +53,9 @@ First public cut.
   file Claude Desktop never reads.
 - `doctor` shows the macOS product version (26.x), not the Darwin kernel
   version (25.x).
+- Under FastMCP 1.x the server reports its own version, not the mcp
+  library's.
+- The `cost:` line says it is Claude Code's estimate at its list prices, not
+  what a flat-rate or free gateway plan bills.
 - CLI commands no longer crash with `UnicodeEncodeError` on a legacy Windows
   console code page when output holds characters outside it.

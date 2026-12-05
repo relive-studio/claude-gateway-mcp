@@ -246,7 +246,9 @@ def chat(prompt: str, profile_name: str = "", model: str = "", cwd: str = "",
         head.append(f"session: {data['session_id']}")
     cost = data.get("total_cost_usd")
     if isinstance(cost, (int, float)):
-        head.append(f"cost: ${cost:.4f}")
+        # Claude Code prices every turn at its own list rates; a flat-rate or
+        # free gateway plan is not billed this amount.
+        head.append(f"cost: ${cost:.4f} (Claude Code estimate, not your gateway bill)")
     usage_data = data.get("usage") or {}
     if usage_data:
         head.append(f"tokens: in={usage_data.get('input_tokens', '?')} "

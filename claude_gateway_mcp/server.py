@@ -9,6 +9,10 @@ try:  # mcp 1.x
     from mcp.server.fastmcp import FastMCP as _Server
 
     SERVER = _Server("Claude Gateway")
+    # FastMCP 1.x has no version argument and would report the mcp library's
+    # own version to the client; report this package's instead.
+    if getattr(SERVER, "_mcp_server", None) is not None:
+        SERVER._mcp_server.version = __version__
     _api = "1.x"
 except ImportError:  # mcp 2.x renamed FastMCP to MCPServer
     from mcp.server.mcpserver import MCPServer as _Server
