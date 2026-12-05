@@ -1,0 +1,27 @@
+{
+  "default_profile": "or",
+  "profiles": {
+    "or": {
+      "provider": "openrouter",
+      "config_dir": "~/.local/share/claude-gateway-mcp/claude/or",
+      "model": "anthropic/claude-sonnet-4.5",
+      "key_command": "op read op://private/openrouter/key"
+    },
+    "go": {
+      "provider": "opencode-go",
+      "config_dir": "~/.local/share/claude-gateway-mcp/claude/go",
+      "model": "deepseek-v4.1-flash"
+    },
+    "fireworks": {
+      "provider": "fireworks",
+      "config_dir": "~/.local/share/claude-gateway-mcp/claude/fireworks",
+      "model": "accounts/fireworks/models/kimi-k3"
+    },
+    "lab": {
+      "provider": "custom",
+      "base_url": "https://llm.example.com",
+      "config_dir": "~/.local/share/claude-gateway-mcp/claude/lab",
+      "model": "my-model"
+    }
+  }
+}

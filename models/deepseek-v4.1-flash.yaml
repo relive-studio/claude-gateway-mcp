@@ -1,0 +1,19 @@
+# A model card built from measured runs, not from guesses. Copy this shape,
+# keep `untested` for anything you did not run, and open a PR with the date.
+id: deepseek-v4.1-flash
+gateway: opencode-go
+measured: 2026-12-05
+tools:
+  none: untested
+  read: ok
+  edit: untested
+  full: untested
+context: 1000000
+price_usd_per_m_input: 0.15
+price_usd_per_m_output: 1.20
+quirks: []
+
+# Evidence for `read: ok`: one delegated turn read README.md in a repo and
+# replied `LINE: # claude-gateway-mcp`. 6.7 s, 16764 in / 85 out, $0.095.
+# Re-measure with: gateway_chat(prompt="read one file and quote its first
+# line", tools="read") and then `report --card`.

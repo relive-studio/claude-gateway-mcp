@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "claude-gateway": {
+      "command": "/path/to/claude-gateway-mcp/.venv/bin/python",
+      "args": ["-m", "claude_gateway_mcp", "serve"],
+      "env": {
+        "PYTHONPATH": "/path/to/claude-gateway-mcp",
+        "OPENROUTER_API_KEY": "sk-or-..."
+      }
+    }
+  }
+}
