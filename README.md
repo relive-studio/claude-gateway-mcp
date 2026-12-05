@@ -485,4 +485,23 @@ normalizer if its `/v1/models` shape is new. See `AGENTS.md`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (C) 2026 illyacordoba.
+
+**Dual-licensed.**
+
+- **AGPL-3.0** ([LICENSE](LICENSE)) for everyone. Use it, change it, run it
+  privately. If you distribute a modified version, *or run one as a network
+  service* (for example behind `serve --http`), you must publish your changes
+  under the AGPL too.
+- **Commercial license** for organisations that want to ship or host it
+  without the AGPL's obligations, or that need a license their policy allows.
+  Ask by opening an issue titled "Commercial license" in this repository.
+
+Using the unmodified tool on your own machine, the way this README describes,
+creates no obligation beyond keeping the license notice.
+
+Contributions are accepted under the terms in
+[CONTRIBUTING.md](CONTRIBUTING.md), which keep the dual license possible.
+
+Claude Code, which this server launches, is Anthropic's software under its
+own terms; this project does not include or redistribute it.

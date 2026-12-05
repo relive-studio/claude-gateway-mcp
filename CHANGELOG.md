@@ -6,7 +6,8 @@ the tool surface or `gateways.json`.
 
 ## [0.1.0] — unreleased
 
-First public cut.
+First public cut. Dual-licensed: AGPL-3.0, or a commercial license from the
+copyright holder.
 
 ### Added
 
