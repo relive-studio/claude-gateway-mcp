@@ -13,7 +13,7 @@
 # details. You should have received a copy of it along with this program (the
 # LICENSE file); if not, see <https://www.gnu.org/licenses/>.
 
-"""CLI: serve (default), providers, setup, doctor, report, desktop-json.
+"""CLI: serve (default), init, providers, setup, doctor, report, desktop-json.
 
 `setup` and `doctor` never import `mcp`, so a machine can be configured before
 the MCP dependency is installed.
@@ -24,10 +24,55 @@ import argparse
 import getpass
 import json
 import os
+import shutil
+import subprocess
 import sys
+from importlib import metadata
 from pathlib import Path
 
 from . import __version__, compat, config, providers, report
+
+
+def command_hint() -> str:
+    """How to run this CLI on this machine, for the "next steps" we print."""
+    if shutil.which("claude-gateway-mcp"):
+        return "claude-gateway-mcp"
+    return f'"{sys.executable}" -m claude_gateway_mcp'
+
+
+def needs_pythonpath() -> bool:
+    """True only when running from a source tree that was never installed."""
+    try:
+        metadata.distribution("claude-gateway-mcp")
+        return False
+    except metadata.PackageNotFoundError:
+        return True
+
+
+def server_entry(profile: str = "", home: str = "", wsl: bool = False) -> dict:
+    """The MCP server block every host needs: command, args, env."""
+    env: dict[str, str] = {}
+    if needs_pythonpath() and not wsl:
+        env["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent).replace("\\", "/")
+    if profile:
+        env["CLAUDE_GATEWAY_PROFILE"] = profile
+    if home:
+        env["CLAUDE_GATEWAY_HOME"] = str(Path(home).expanduser()).replace("\\", "/")
+    if wsl:
+        # Claude Desktop runs on Windows; it can only start a Linux command
+        # through wsl.exe, with the package installed inside WSL.
+        return {"command": "wsl.exe",
+                "args": ["-e", "python3", "-m", "claude_gateway_mcp", "serve"], "env": env}
+    return {"command": sys.executable.replace("\\", "/"),
+            "args": ["-m", "claude_gateway_mcp", "serve"], "env": env}
+
+
+def claude_code_command(name: str, entry: dict) -> list[str]:
+    """argv for `claude mcp add` that registers this server for the user."""
+    argv = ["claude", "mcp", "add", name, "--scope", "user"]
+    for k, v in entry["env"].items():
+        argv += ["--env", f"{k}={v}"]
+    return argv + ["--", entry["command"], *entry["args"]]
 
 
 def _key_from_args(args) -> tuple[str, str]:
@@ -121,11 +166,13 @@ def cmd_setup(args) -> int:
     except Exception as exc:
         cli_ok = f"not found ({exc.__class__.__name__})"
     print(f"claude cli : {cli_ok}")
+    if getattr(args, "quiet_next", False):
+        return 0
+    run = command_hint()
     print("\nNext:")
-    print(f"  python -m claude_gateway_mcp doctor --profile {name}")
-    print(f"  python -m claude_gateway_mcp doctor --profile {name} --smoke")
-    print("  python -m claude_gateway_mcp desktop-json   # paste into claude_desktop_config.json")
-    print("  python -m claude_gateway_mcp report         # redacted report to review and post")
+    print(f"  {run} doctor --profile {name} --smoke   # one real round trip")
+    print(f"  {run} desktop-json --profile {name} --write   # connect Claude Desktop")
+    print(f"  {run} report   # redacted report to review and post")
     return 0
 
 
@@ -148,28 +195,7 @@ def cmd_report(args) -> int:
 
 
 def cmd_desktop_json(args) -> int:
-    python = sys.executable.replace("\\", "/")
-    root = str(Path(__file__).resolve().parent.parent).replace("\\", "/")
-    env = {"PYTHONPATH": root}
-    if args.profile:
-        env["CLAUDE_GATEWAY_PROFILE"] = args.profile
-    if args.home:
-        env["CLAUDE_GATEWAY_HOME"] = str(Path(args.home).expanduser()).replace("\\", "/")
-    if args.wsl:
-        # Claude Desktop runs on Windows; it can only start a Linux command
-        # through wsl.exe. PYTHONPATH would be a Windows path, so the package is
-        # expected to be installed inside WSL instead.
-        entry = {
-            "command": "wsl.exe",
-            "args": ["-e", "python3", "-m", "claude_gateway_mcp", "serve"],
-            "env": {k: v for k, v in env.items() if k != "PYTHONPATH"},
-        }
-    else:
-        entry = {
-            "command": python,
-            "args": ["-m", "claude_gateway_mcp", "serve"],
-            "env": env,
-        }
+    entry = server_entry(args.profile, args.home, args.wsl)
     print(json.dumps({"mcpServers": {args.name: entry}}, indent=2))
     target = compat.desktop_config_path()
     print(f"\n# target ({compat.NAME}): {target} "
@@ -178,13 +204,13 @@ def cmd_desktop_json(args) -> int:
         print("# WSL: Claude Desktop runs on Windows and cannot start a Linux path;")
         print("#      re-run with --wsl for a wsl.exe command.")
     if args.wsl:
-        print("# install the package inside WSL (`pip install -e .`) — PYTHONPATH")
-        print("# cannot cross over from Windows.")
+        print("# install the package inside WSL first (uv tool install …);")
+        print("# a Windows path cannot cross over.")
     if args.write and args.wsl and compat.is_wsl():
         raise providers.GatewayError(
             "--write from inside WSL would edit a Linux file that Claude Desktop "
             "(on Windows) never reads. Paste the block above into "
-            "%APPDATA%\Claude\claude_desktop_config.json on Windows instead."
+            "%APPDATA%\\Claude\\claude_desktop_config.json on Windows instead."
         )
     if args.write:
         path, backup = compat.write_desktop_config(args.name, entry)
@@ -192,10 +218,83 @@ def cmd_desktop_json(args) -> int:
         print(f"backup      : {backup if backup else '(new file, nothing to back up)'}")
         print("restart Claude Desktop to pick it up.")
     if args.claude_code:
-        pairs = " ".join(f"--env {k}={v}" for k, v in env.items())
         print("\n# Claude Code:")
-        print(f'claude mcp add {args.name} --scope user {pairs} -- '
-              f'"{python}" -m claude_gateway_mcp serve')
+        print(subprocess.list2cmdline(claude_code_command(args.name, entry)))
+    return 0
+
+
+def _ask(question: str, default: str = "") -> str:
+    hint = f" [{default}]" if default else ""
+    answer = input(f"{question}{hint}: ").strip()
+    return answer or default
+
+
+def _yes(question: str, default: bool = True) -> bool:
+    answer = _ask(question + (" (Y/n)" if default else " (y/N)")).lower()
+    return default if not answer else answer.startswith("y")
+
+
+def cmd_init(args) -> int:
+    """Guided first run: gateway, key, a test call, and connecting a host."""
+    if not sys.stdin.isatty():
+        raise providers.GatewayError(
+            "init is interactive. In a script use `setup`, `doctor --smoke` and "
+            "`desktop-json --write` instead."
+        )
+    run = command_hint()
+    print("claude-gateway-mcp setup. Ctrl+C stops at any point; nothing is written")
+    print("without your answer.\n")
+
+    ids = sorted(providers.PROVIDERS)
+    print("1/4  Which gateway?")
+    for i, pid in enumerate(ids, 1):
+        print(f"     {i}. {pid:<13} {providers.get(pid).label}")
+    pick = _ask("     number or name", str(ids.index("opencode-go") + 1))
+    provider = ids[int(pick) - 1] if pick.isdigit() and 0 < int(pick) <= len(ids) else pick
+    spec = providers.get(provider)  # raises a clear error for an unknown name
+    base_url = _ask("     base URL (without /v1)") if provider == "custom" else ""
+
+    print("\n2/4  Profile and key")
+    name = _ask("     profile name", provider)
+    known = (config.load_store().get("profiles") or {})
+    reuse = name in known and _yes(f"     profile {name!r} exists. Keep it as it is?")
+    if not reuse:
+        print(f"     The key is read with a hidden prompt (or from {spec.key_env[0]}) and")
+        print("     stored only in this profile's private settings.json.")
+        cmd_setup(argparse.Namespace(
+            provider=provider, profile=name, config_dir="", model=args.model,
+            base_url=base_url, key_file="", key_env="", default_cwd="",
+            no_key=False, force=name in known, quiet_next=True))
+
+    print("\n3/4  Test")
+    if _yes("     Run one real call through the gateway now (a few tokens)?"):
+        print(report.smoke(name, "", 180))
+
+    print("\n4/4  Connect an app")
+    print("     1. Claude Desktop (writes its config, with a backup)")
+    print("     2. Claude Code (registers the server for your user)")
+    print("     3. Something else (print the config block)")
+    choice = _ask("     number", "1")
+    entry = server_entry(name)
+    if choice == "1":
+        target = compat.desktop_config_path()
+        if _yes(f"     Add 'claude-gateway' to {target}?"):
+            path, backup = compat.write_desktop_config("claude-gateway", entry)
+            print(f"     written: {path}")
+            print(f"     backup : {backup or '(new file)'}")
+            print("     Quit Claude Desktop completely and reopen it.")
+    elif choice == "2":
+        argv = claude_code_command("claude-gateway", entry)
+        print("     " + subprocess.list2cmdline(argv))
+        if shutil.which("claude") and _yes("     Run this command now?"):
+            subprocess.run(argv, check=False)
+    else:
+        print(json.dumps({"mcpServers": {"claude-gateway": entry}}, indent=2))
+
+    print("\nDone. In your app, try:")
+    print('     "Use gateway_chat to ask the gateway model for a second opinion on')
+    print('      this file, read-only."')
+    print(f"Check it any time with: {run} doctor --profile {name}")
     return 0
 
 
@@ -214,6 +313,10 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1",
                        help="HTTP bind address; keep loopback unless you tunnel it")
     serve.add_argument("--port", type=int, default=8787)
+
+    init = sub.add_parser("init", help="guided first run: gateway, key, test, connect an app")
+    init.add_argument("--model", default="", help="default model id (default: the gateway's)")
+    init.set_defaults(func=cmd_init)
 
     providers_cmd = sub.add_parser("providers", help="print supported gateways")
     providers_cmd.set_defaults(func=cmd_providers)

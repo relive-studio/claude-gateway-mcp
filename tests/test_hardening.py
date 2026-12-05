@@ -151,5 +151,45 @@ class OsVersionLabel(unittest.TestCase):
             self.assertEqual(compat.os_version(), "6.8.0")
 
 
+class GuidedInit(unittest.TestCase):
+    def test_refuses_without_a_terminal(self):
+        with mock.patch("sys.stdin") as stdin,                 contextlib.redirect_stderr(io.StringIO()):
+            stdin.isatty.return_value = False
+            self.assertEqual(cli.main(["init"]), 2)
+
+    def test_scripted_run_creates_a_profile_and_prints_a_config(self):
+        answers = iter(["opencode-go", "go", "n", "3"])  # gateway, name, no smoke, "other"
+        with tempfile.TemporaryDirectory() as tmp,                 mock.patch.dict(os.environ, {"CLAUDE_GATEWAY_HOME": tmp,
+                                             "CLAUDE_GATEWAY_PROFILE": ""}),                 mock.patch("sys.stdin") as stdin,                 mock.patch("builtins.input", lambda _q: next(answers)),                 mock.patch("getpass.getpass", return_value="oc_sk_test_ABCDEFGH"),                 mock.patch.object(compat, "write_desktop_config") as write,                 contextlib.redirect_stdout(io.StringIO()) as out:
+            stdin.isatty.return_value = True
+            self.assertEqual(cli.main(["init"]), 0)
+            store = json.loads((Path(tmp) / "gateways.json").read_text(encoding="utf-8"))
+            settings = Path(store["profiles"]["go"]["config_dir"]) / "settings.json"
+            self.assertTrue(settings.is_file())
+        text = out.getvalue()
+        self.assertEqual(store["profiles"]["go"]["provider"], "opencode-go")
+        self.assertNotIn("oc_sk_test_ABCDEFGH", text)        # the key is never printed
+        self.assertIn('"claude-gateway"', text)
+        write.assert_not_called()                             # "other" writes nothing
+
+
+class ServerEntry(unittest.TestCase):
+    def test_installed_package_needs_no_pythonpath(self):
+        with mock.patch.object(cli, "needs_pythonpath", return_value=False):
+            entry = cli.server_entry("go")
+        self.assertNotIn("PYTHONPATH", entry["env"])
+        self.assertEqual(entry["args"], ["-m", "claude_gateway_mcp", "serve"])
+
+    def test_source_tree_gets_pythonpath(self):
+        with mock.patch.object(cli, "needs_pythonpath", return_value=True):
+            self.assertIn("PYTHONPATH", cli.server_entry()["env"])
+
+    def test_claude_code_command_has_no_key(self):
+        argv = cli.claude_code_command("claude-gateway", cli.server_entry("go"))
+        self.assertEqual(argv[:6], ["claude", "mcp", "add", "claude-gateway", "--scope", "user"])
+        self.assertIn("CLAUDE_GATEWAY_PROFILE=go", argv)
+        self.assertFalse(any("KEY" in a or "TOKEN" in a for a in argv))
+
+
 if __name__ == "__main__":
     unittest.main()

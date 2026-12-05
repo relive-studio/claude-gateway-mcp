@@ -22,7 +22,12 @@ copyright holder.
 - Profiles in `gateways.json` with key resolution from `key_command`, provider
   env var, or the profile's `settings.json`; keys are only ever shown masked.
 - stdio transport by default; `serve --http` for remote hosts.
-- CLI: `serve`, `providers`, `setup`, `doctor [--smoke]`, `report [--card]`,
+- One-command install with `uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`,
+  and `claude-gateway-mcp init`, a guided first run: gateway, hidden key
+  prompt, an optional real test call, and connecting Claude Desktop or Claude
+  Code (each write asks first). Generated configs need no `PYTHONPATH` once
+  the package is installed.
+- CLI: `serve`, `init`, `providers`, `setup`, `doctor [--smoke]`, `report [--card]`,
   `desktop-json [--write] [--wsl] [--claude-code]` (`--write` keeps a
   timestamped backup).
 - Local-only, redacted run log and `gateway_report` markdown reports; no

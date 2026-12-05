@@ -20,8 +20,8 @@ Follow these rules:
 - Do **not** modify `~/.claude`, `~/.claude.json`, or any existing Claude Code
   install. Every profile gets its own `CLAUDE_CONFIG_DIR`.
 - Do **not** restart or kill Claude Desktop. Tell me when to restart it.
-- Verify before saying it works: run the offline tests and `doctor --smoke` and
-  paste their real output.
+- Verify before saying it works: run `doctor --smoke` and paste its real
+  output.
 
 Steps:
 
@@ -29,11 +29,14 @@ Steps:
    (`curl -fsSL https://claude.ai/install.sh | bash`, or
    `irm https://claude.ai/install.ps1 | iex` on Windows, or
    `npm install -g @anthropic-ai/claude-code`).
-2. **Get the repo.** `git clone <repo-url> claude-gateway-mcp && cd claude-gateway-mcp`.
-3. **Install.** `python -m venv .venv` then `.venv/bin/python -m pip install -e .`
-   (Windows: `.venv\Scripts\python.exe`; macOS/Linux: `python3` if `python` is
-   older than 3.10). Use that same interpreter for every command below.
-4. **Pick a gateway.** Run `.venv/bin/python -m claude_gateway_mcp providers` and
+2. **uv.** Run `uv --version`. If it is missing, install it
+   (`curl -LsSf https://astral.sh/uv/install.sh | sh`, or
+   `irm https://astral.sh/uv/install.ps1 | iex` on Windows).
+3. **Install.** `uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`.
+   This puts `claude-gateway-mcp` on the `PATH`; use it for every command below.
+   (A human can do steps 4 to 7 in one go with `claude-gateway-mcp init`, which
+   asks for the key itself; prefer that when the user is at the keyboard.)
+4. **Pick a gateway.** Run `claude-gateway-mcp providers` and
    choose `opencode-go`, `opencode-zen`, `openrouter`, `fireworks`, or `custom`
    (then also pass `--base-url`). If unsure, ask me which key I have.
 5. **Create the profile** without putting the key on the command line:
@@ -41,18 +44,18 @@ Steps:
    - key in a file: `--key-file /path/to/key.txt`;
    - otherwise the command prompts hidden on a terminal.
    ```bash
-   .venv/bin/python -m claude_gateway_mcp setup --provider <provider> --profile <name>
+   claude-gateway-mcp setup --provider <provider> --profile <name>
    ```
-6. **Verify.** `.venv/bin/python -m claude_gateway_mcp doctor --profile <name>`
+6. **Verify.** `claude-gateway-mcp doctor --profile <name>`
    must show the right base URL, `key : … via <source>`, a CLI version and,
    for gateways that publish one, a non-empty catalog (a `custom` gateway
    without `/v1/models` is fine with an explicit model). Then
-   `.venv/bin/python -m claude_gateway_mcp doctor --profile <name> --smoke`
+   `claude-gateway-mcp doctor --profile <name> --smoke`
    must return `ok` from the model.
 7. **Wire it up.** Run
-   `.venv/bin/python -m claude_gateway_mcp desktop-json --profile <name>`; it
+   `claude-gateway-mcp desktop-json --profile <name>`; it
    prints your OS's Desktop config path. Merge the printed `mcpServers` block into
-   that file, keeping the key env var in it, or run the same command with
+   that file (it holds no key; the server reads it from the profile), or run the same command with
    `--write` (timestamped backup first). If Claude Desktop is on Windows and this
    project is in WSL, add `--wsl` and install the package inside WSL. For Claude
    Code instead, use the printed `claude mcp add` line.

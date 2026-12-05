@@ -115,65 +115,85 @@ no shell ever has to quote it.
 into that file (timestamped backup first) and `--wsl` emits a `wsl.exe` command.
 
 **WSL**: Claude Desktop runs on Windows, so it cannot start a Linux path. Install
-the package *inside* WSL (`.venv/bin/python -m pip install -e .`), run
+the package *inside* WSL (`uv tool install git+https://github.com/relive-studio/claude-gateway-mcp`), run
 `desktop-json --wsl` there, and paste the printed block into the Windows config
 (`%APPDATA%\Claude\claude_desktop_config.json`). `--write` is refused under
 `--wsl` because it would edit a Linux file Desktop never reads.
 
 Paths in the JSON use forward slashes, which the config accepts on every OS.
 
-## Quick start
+## Quick start (about 5 minutes)
 
-Requirements: Python 3.10+, git, and a current Claude Code CLI
-(`claude --version`, 2.x; tool scoping relies on its `--tools` flag). If you do not have it yet:
+You need **Claude Code** (`claude --version` shows 2.x), **[uv](https://docs.astral.sh/uv/)**,
+and an API key for one gateway (for example an OpenCode Go subscription or an
+OpenRouter key).
+
+<details>
+<summary>Don't have Claude Code or uv yet?</summary>
 
 ```bash
 # macOS / Linux / WSL
 curl -fsSL https://claude.ai/install.sh | bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+```powershell
 # Windows PowerShell
 irm https://claude.ai/install.ps1 | iex
-# or: npm install -g @anthropic-ai/claude-code
+irm https://astral.sh/uv/install.ps1 | iex
 ```
+</details>
 
-Then:
+**1. Install** (one command, same on every OS):
 
 ```bash
-git clone https://github.com/relive-studio/claude-gateway-mcp
-cd claude-gateway-mcp
+uv tool install git+https://github.com/relive-studio/claude-gateway-mcp
 ```
 
-On macOS and Linux use `python3` if `python` is not 3.10+, and use
-`.venv\Scripts\python.exe` instead of `.venv/bin/python` on Windows.
+**2. Set it up** (a guided wizard):
 
 ```bash
-python -m venv .venv
-.venv/bin/python -m pip install -e .          # Windows: .venv\Scripts\python.exe
-
-# 1. create a profile (an isolated Claude Code config + gateway + default model)
-#    it asks for the key with a hidden prompt and stores it only in that
-#    profile's settings.json (0600): never in argv, shell history or this repo
-.venv/bin/python -m claude_gateway_mcp setup --provider openrouter --profile or
-#    non-interactive alternatives: the provider env var (OPENROUTER_API_KEY),
-#    --key-file <path>, or "key_command" in the profile (a password manager)
-
-# 2. check it, including one real round trip
-.venv/bin/python -m claude_gateway_mcp doctor --profile or --smoke
-
-# 3. print the block to paste into Claude Desktop's config
-.venv/bin/python -m claude_gateway_mcp desktop-json
+claude-gateway-mcp init
 ```
 
-### Wire it into Claude Desktop
+It asks four things: which gateway, a profile name, your key (hidden prompt,
+stored only in that profile's private `settings.json`), and which app to
+connect. It can run one real test call and add itself to Claude Desktop (with
+a backup of its config) or Claude Code. Nothing is written without your yes.
 
-`desktop-json` prints a ready `mcpServers` block. Merge it into
-`claude_desktop_config.json` and restart Claude Desktop — or let it do that:
-add `--write` (it keeps a timestamped backup):
+**3. Use it.** Quit and reopen Claude Desktop (or start a new Claude Code
+session), then ask in plain words:
 
-| OS | Path |
-|---|---|
-| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
-| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
-| Linux | `~/.config/Claude/claude_desktop_config.json` |
+> *Use gateway_chat to ask DeepSeek for a second opinion on `src/app.py`, read-only.*
+
+> *Ask the gateway model to summarise every file in `docs/`, then compare its
+> summary with yours.*
+
+The tools appear as `gateway_status`, `gateway_models`, `gateway_chat`, and so
+on (see [Tools](#tools)). If something is off, run `claude-gateway-mcp doctor`.
+
+**Update** with `uv tool upgrade claude-gateway-mcp`; **remove** with
+`uv tool uninstall claude-gateway-mcp` (then delete the `claude-gateway` entry
+from your app's MCP config).
+
+### Manual setup (no wizard)
+
+The same steps as separate commands, for scripts or for wiring several
+profiles:
+
+```bash
+# a profile: isolated Claude Code config + gateway + default model.
+# The key comes from a hidden prompt, the provider env var
+# (OPENROUTER_API_KEY, ...), --key-file <path>, or "key_command" in the profile.
+claude-gateway-mcp setup --provider openrouter --profile or
+
+claude-gateway-mcp doctor --profile or --smoke          # one real round trip
+claude-gateway-mcp desktop-json --profile or --write    # add it to Claude Desktop
+claude-gateway-mcp desktop-json --profile or --claude-code   # print the Claude Code line
+```
+
+`desktop-json` without `--write` only prints the block, which looks like this
+(no key in it: the server reads the key from the profile):
 
 ```json
 {
@@ -181,28 +201,26 @@ add `--write` (it keeps a timestamped backup):
     "claude-gateway": {
       "command": "/path/to/python",
       "args": ["-m", "claude_gateway_mcp", "serve"],
-      "env": {
-        "PYTHONPATH": "/path/to/claude-gateway-mcp",
-        "CLAUDE_GATEWAY_PROFILE": "or"
-      }
+      "env": { "CLAUDE_GATEWAY_PROFILE": "or" }
     }
   }
 }
 ```
 
-No key in this block: the server reads it from the profile that `setup`
-created. `gateway_status` shows which source it found (masked).
+| App config | Path |
+|---|---|
+| Claude Desktop, Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
+| Claude Desktop, macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Claude Desktop, Linux | `~/.config/Claude/claude_desktop_config.json` |
 
-### Wire it into Claude Code instead
+### From source (contributors)
 
 ```bash
-claude mcp add claude-gateway --scope user \
-  --env PYTHONPATH=/path/to/claude-gateway-mcp \
-  --env CLAUDE_GATEWAY_PROFILE=or \
-  -- /path/to/python -m claude_gateway_mcp serve
+git clone https://github.com/relive-studio/claude-gateway-mcp
+cd claude-gateway-mcp
+uv venv && uv pip install -e .        # or: python -m venv .venv && pip install -e .
+.venv/bin/python -m unittest discover -s tests -t .   # Windows: .venv\Scripts\python.exe
 ```
-
-`desktop-json --claude-code` prints that exact line for your machine.
 
 ### Use it from other MCP hosts
 
@@ -215,20 +233,22 @@ A host often passes no working directory, which is why the profile has
 `default_cwd` (or `CLAUDE_GATEWAY_CWD`): the delegated turn's file tools
 start there.
 
-Each host's own config format, with the same command, args and env:
+Each host's own config format, with the same command, args and env. Replace
+`/path/to/python` with the `command` that `claude-gateway-mcp desktop-json`
+prints for your machine (an absolute path, because apps started from a dock or
+start menu often do not see your shell's `PATH`):
 
 <details>
 <summary><b>Codex CLI</b> (<code>~/.codex/config.toml</code>)</summary>
 
 ```toml
 [mcp_servers.claude_gateway]
-command = '/path/to/claude-gateway-mcp/.venv/bin/python'
+command = '/path/to/python'
 args = ["-m", "claude_gateway_mcp", "serve"]
 startup_timeout_sec = 30
 tool_timeout_sec = 900
 
 [mcp_servers.claude_gateway.env]
-PYTHONPATH = '/path/to/claude-gateway-mcp'
 CLAUDE_GATEWAY_PROFILE = "go"
 CLAUDE_GATEWAY_CWD = '/path/to/your/project'
 ```
@@ -240,10 +260,9 @@ CLAUDE_GATEWAY_CWD = '/path/to/your/project'
 ```jsonc
 "claude-gateway": {
   "type": "local",
-  "command": ["/path/to/claude-gateway-mcp/.venv/bin/python",
+  "command": ["/path/to/python",
               "-m", "claude_gateway_mcp", "serve"],
   "environment": {
-    "PYTHONPATH": "/path/to/claude-gateway-mcp",
     "CLAUDE_GATEWAY_PROFILE": "go",
     "CLAUDE_GATEWAY_CWD": "/path/to/your/project"
   },
@@ -258,10 +277,9 @@ CLAUDE_GATEWAY_CWD = '/path/to/your/project'
 ```yaml
 mcp_servers:
   claude-gateway:
-    command: /path/to/claude-gateway-mcp/.venv/bin/python
+    command: /path/to/python
     args: [-m, claude_gateway_mcp, serve]
     env:
-      PYTHONPATH: /path/to/claude-gateway-mcp
       CLAUDE_GATEWAY_PROFILE: go
       CLAUDE_GATEWAY_CWD: /path/to/your/project
     enabled: true
@@ -275,7 +293,7 @@ They cannot start a local process, so they need the HTTP transport plus an
 HTTPS URL:
 
 ```bash
-python -m claude_gateway_mcp serve --http --host 127.0.0.1 --port 8787
+claude-gateway-mcp serve --http --host 127.0.0.1 --port 8787
 # MCP endpoint: http://127.0.0.1:8787/mcp
 ```
 
@@ -364,6 +382,7 @@ Env overrides: `CLAUDE_GATEWAY_PROFILE`, `CLAUDE_GATEWAY_CONFIG` (store path),
 
 ```text
 claude-gateway-mcp [serve] [--http --host … --port …]   # MCP stdio (default) or HTTP
+claude-gateway-mcp init                          # guided first run (interactive)
 claude-gateway-mcp providers                     # gateways, bases, key vars
 claude-gateway-mcp setup --provider … [--profile …] [--config-dir …]
                         [--model …] [--base-url …] [--key-file …] [--key-env …]
@@ -439,7 +458,7 @@ Run it yourself with `CLAUDE_CONFIG_DIR=<config_dir> claude`.
 | `429 FreeUsageLimitError` | free tier exhausted for that model; pick another or use a paid id |
 | `400 … isn't included in OpenCode Go` | Zen-only id on a Go key; filter with `gateway_models(match="go")` or add a Zen profile |
 | `model not found` | ids are gateway-specific; read them from `gateway_models` |
-| tools never appear in Claude Desktop | config path/`PYTHONPATH` wrong, or the app was not restarted; check the server starts by hand: `python -m claude_gateway_mcp serve` |
+| tools never appear in Claude Desktop | the app was not fully quit and reopened, or the config points at a removed install; re-run `claude-gateway-mcp desktop-json --write` and check `claude-gateway-mcp doctor` |
 | catalog unavailable | the key cannot read `/v1/models`; `gateway_chat` may still work with an explicit model |
 
 ## Reporting a problem (no telemetry)
@@ -449,8 +468,8 @@ gateway home, with keys, bearer headers, emails and home paths replaced by
 placeholders, and prints it for you to review:
 
 ```bash
-python -m claude_gateway_mcp report            # an incident report
-python -m claude_gateway_mcp report --card     # a models/<id>.yaml card
+claude-gateway-mcp report            # an incident report
+claude-gateway-mcp report --card     # a models/<id>.yaml card
 ```
 
 It is built from the local run log (model, gateway host, tool mode, ok,
