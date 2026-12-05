@@ -1,6 +1,15 @@
-# claude-gateway-mcp
+<p align="center">
+  <img src="assets/banner.jpg" width="880"
+       alt="One agent, one gateway, every model: an agent's request passes through the claude-gateway-mcp gateway and fans out to many model providers.">
+</p>
 
-**Give your AI agent a second Claude Code that runs on other models.**
+<p align="center"><sub>Provider logos are trademarks of their respective owners, shown only to
+indicate compatibility. No affiliation or endorsement is implied.</sub></p>
+
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" width="36" alt=""></picture> claude-gateway-mcp
+
+**One agent. One gateway. Every model.** Give your AI agent a second Claude
+Code that runs on other models.
 
 Your agent (Claude Desktop, Claude Code, Codex, any MCP host) keeps its own
 model and billing. When it wants a second opinion, a cheap bulk pass, or a

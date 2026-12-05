@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="claude-gateway-mcp logo">
+<g fill="none" stroke="#0B0D12" stroke-linejoin="miter" stroke-linecap="butt">
+<polyline stroke-width="3" points="3,32 10,32"/>
+<polyline stroke-width="3" points="10,32 22,20 34,32 22,44 10,32"/>
+<polyline stroke-width="2.6" points="18.5,27.5 23,32 18.5,36.5"/>
+<polyline stroke-width="3" points="34,32 38,32"/>
+<polyline stroke-width="3" points="38,32 50,20 56,20"/>
+<polyline stroke-width="3" points="38,32 42,28 56,28"/>
+<polyline stroke-width="3" points="38,32 42,36 56,36"/>
+<polyline stroke-width="3" points="38,32 50,44 56,44"/>
+</g>
+<g fill="#0B0D12"><circle cx="58" cy="20" r="2.3"/><circle cx="58" cy="28" r="2.3"/><circle cx="58" cy="36" r="2.3"/><circle cx="58" cy="44" r="2.3"/></g></svg>
