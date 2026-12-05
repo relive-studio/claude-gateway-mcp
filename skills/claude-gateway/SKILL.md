@@ -9,6 +9,13 @@ This MCP server runs a **separate** Claude Code install against an
 Anthropic-compatible gateway and returns its answer. Your own model, subscription
 and context are unchanged; only that delegated turn runs elsewhere.
 
+The user stays responsible for what a delegated turn does, what it costs and
+what it sends to the gateway; the software comes with no warranty (see the
+README's "Disclaimer and responsibility"). So pick the narrowest `tools`
+scope that does the job, and ask the user before `edit` or `full`, before
+sending private files, and before any delegation that could cost them money
+beyond a small read-only turn.
+
 ## When to delegate
 
 Delegate when the task is **bulk, mechanical, or read-only**, or when a second

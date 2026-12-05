@@ -24,6 +24,11 @@ For example:
   there;
 - anything that lets a model id, session id or prompt run a command.
 
+Reports are handled on a best-effort basis; the software carries no warranty
+(see the README's "Disclaimer and responsibility" and the [LICENSE](LICENSE)).
+Problems in a gateway, a model provider, Claude Code, or another MCP server,
+skill or plugin belong with that project.
+
 ## Supported versions
 
 Only the latest release receives fixes while the project is at `0.x`.

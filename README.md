@@ -492,6 +492,41 @@ docs/PROVIDERS.md per-gateway detail
 Adding a gateway is one `Provider(...)` entry in `providers.py` plus a catalog
 normalizer if its `/v1/models` shape is new. See `AGENTS.md`.
 
+## Disclaimer and responsibility
+
+**This software is provided "as is", without warranty of any kind, and you use
+it entirely at your own risk.** To the maximum extent permitted by applicable
+law, the authors and contributors accept no responsibility or liability for any
+use of it, or for any loss, damage, cost or claim arising from that use. In
+particular:
+
+- **What a delegated agent does.** A delegated turn is a separate AI agent.
+  With `tools="edit"` or `tools="full"` it can change or delete files and run
+  shell commands in the working directory you give it. You choose the scope,
+  the directory and the model; review what it does.
+- **Model output.** Answers come from third-party models that can be wrong,
+  incomplete or unsafe. Nothing they produce is checked or endorsed by this
+  project.
+- **Third-party services and software.** Gateways (OpenCode, OpenRouter,
+  Fireworks or any other), model providers, Claude Code, MCP hosts, and any
+  other MCP server, skill, plugin or extension you install next to this one
+  are operated or published by others under their own terms. This project does
+  not control, vet or support them, including the skill shipped in `skills/`
+  once you install or modify it.
+- **Costs, limits and accounts.** Usage is billed or rate-limited by your
+  gateway under your account. Cost figures shown by this tool are estimates.
+  You are responsible for your keys, your spending, and for complying with
+  every provider's terms of service and usage policies.
+- **Data you send.** Prompts and any files a delegated turn reads are sent to
+  the gateway you configure. Decide what may leave your machine.
+- **Your obligations.** You are responsible for using this software lawfully
+  and for any consequence of your use, including use by agents you let call it.
+
+This summary does not replace the license: the disclaimer of warranty and the
+limitation of liability in sections 15 and 16 of the [AGPL-3.0](LICENSE) (or of
+a commercial license, where one applies) govern. Nothing here limits liability
+that cannot be limited by law.
+
 ## License
 
 Copyright (C) 2026 illyacordoba.
